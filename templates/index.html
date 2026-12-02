@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="eyebrow-dot"></span> A little sharing goes a long way</span>
+    <h1>Good food.<br><em>Better together.</em></h1>
+    <p class="hero-sub">Discover surplus food shared by your community. Give perfectly good food a new home, one thoughtful connection at a time.</p>
+    <div class="hero-buttons"><a class="btn btn-dark" href="#discover">Explore available food <span>↗</span></a><a class="btn btn-outline" href="{{ url_for('donate') }}">Share a donation</a></div>
+    <div class="hero-note"><span class="avatars">● ● ●</span><span>Community-powered food sharing</span></div>
+  </div>
+  <div class="hero-visual">
+    <img class="hero-image" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1100&q=85" alt="Fresh healthy food spread">
+    <div class="floating-card"><span class="float-icon">✳</span><div><strong>Share more. Waste less.</strong><small>Make every meal matter.</small></div></div>
+    <div class="hero-stamp">GOOD<br>FOOD<br>FOR ALL</div>
+  </div>
+</section>
+<section class="impact-strip">
+  <div><strong>{{ total }}</strong><span>food listings available</span></div>
+  <div><strong>{{ donors }}</strong><span>community donors</span></div>
+  <div><strong>{{ saved }}</strong><span>successful connections</span></div>
+  <div class="impact-message">Small acts.<br><em>Big impact.</em></div>
+</section>
+<section class="discover section" id="discover">
+  <div class="section-heading">
+    <div><span class="eyebrow">THE COMMUNITY PANTRY</span><h2>Fresh finds, <em>shared with care.</em></h2><p>Browse what's available near your community.</p></div>
+    {% if current_user %}<a class="btn btn-outline" href="{{ url_for('donate') }}">＋ List food</a>{% else %}<a class="text-link underline-link" href="{{ url_for('register') }}">Become a food donor ↗</a>{% endif %}
+  </div>
+  <form class="search-bar" action="{{ url_for('index') }}" method="get">
+    <span class="search-icon">⌕</span><input name="q" value="{{ search }}" placeholder="Search food, category or location..." aria-label="Search food">
+    <button class="btn btn-dark btn-small">Search</button>
+  </form>
+  <div class="category-row">
+    {% for cat in ['All','Fruits & Vegetables','Meals','Bakery','Groceries','Dairy'] %}
+      <a class="category-pill {% if category == cat %}active{% endif %}" href="{{ url_for('index', category=cat, q=search) }}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+  <div class="product-grid">
+    {% for item in items %}
+      <article class="food-card">
+        <div class="food-photo">
+          {% if item.image %}<img src="{{ item.image }}" alt="{{ item.title }}">{% else %}
+            <img src="{% if item.category == 'Fruits & Vegetables' %}https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=80{% elif item.category == 'Bakery' %}https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80{% elif item.category == 'Meals' %}https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80{% elif item.category == 'Dairy' %}https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80{% else %}https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80{% endif %}" alt="{{ item.title }}">
+          {% endif %}
+          <span class="photo-tag">COMMUNITY SHARE</span>
+        </div>
+        <div class="food-info">
+          <div class="card-topline"><span>{{ item.category }}</span><span class="available-dot">● Available</span></div>
+          <h3>{{ item.title }}</h3>
+          <p class="food-description">{{ item.description or 'Good food, ready to be shared with someone who needs it.' }}</p>
+          <div class="food-meta"><span>▣ {{ item.quantity }}</span><span>⌖ {{ item.location }}</span></div>
+          <div class="food-bottom"><span class="expiry">Best before {{ item.expiry }}</span>
+            {% if current_user and current_role == 'receiver' %}
+              <form method="post" action="{{ url_for('request_food', donation_id=item.id) }}" class="inline-request"><input type="hidden" name="message" value="Hello, I would like to collect this donation."><button class="btn btn-dark btn-small">Request</button></form>
+            {% elif not current_user %}<a class="btn btn-dark btn-small" href="{{ url_for('login') }}">Request</a>
+            {% else %}<span class="donor-label">By {{ item.donor_name }}</span>{% endif %}
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state"><div class="empty-icon">✳</div><h3>No listings just yet</h3><p>Try another search or be the first to share food in your community.</p><a class="btn btn-dark" href="{{ url_for('donate') }}">Share the first donation</a></div>
+    {% endfor %}
+  </div>
+</section>
+<section class="manifesto">
+  <div class="manifesto-image"><img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1000&q=85" alt="Fresh ingredients on a table"></div>
+  <div class="manifesto-copy"><span class="eyebrow">OUR BELIEF</span><h2>There is enough<br>for <em>everyone.</em></h2><p>FreshShare brings people together to make surplus food useful again. Donors share what they can, community groups find what they need, and good food gets another chance.</p><a class="text-link underline-link" href="{{ url_for('about') }}">Discover our mission ↗</a></div>
+</section>
+{% endblock %}

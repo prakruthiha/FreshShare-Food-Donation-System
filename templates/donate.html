@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Share food — FreshShare{% endblock %}
+{% block content %}
+<section class="form-page">
+  <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+  <span class="eyebrow">PASS IT FORWARD</span><h1>Share something <em>good.</em></h1><p class="page-intro">Add a few details about the food you would like to share. Your listing will appear in the community pantry.</p>
+  <form method="post" class="listing-form">
+    <div class="form-grid">
+      <label>Food name *<input name="title" placeholder="e.g. Fresh vegetable biryani" required></label>
+      <label>Category *<select name="category" required><option value="">Choose a category</option><option>Fruits & Vegetables</option><option>Meals</option><option>Bakery</option><option>Groceries</option><option>Dairy</option></select></label>
+      <label>Quantity *<input name="quantity" placeholder="e.g. 10 meal boxes / 3 kg" required></label>
+      <label>Pickup location *<input name="location" placeholder="Area, landmark or address" required></label>
+      <label>Best before / expiry date *<input type="date" name="expiry" min="{{ today }}" required></label>
+      <label>Food image URL (optional)<input name="image" type="url" placeholder="https://..."></label>
+      <label class="full-field">Description<textarea name="description" rows="4" placeholder="Add details about preparation, packaging or pickup instructions..."></textarea></label>
+    </div>
+    <div class="safety-note"><strong>Food safety first</strong><span>Only list food that is safe to eat. Clearly mention allergens, storage conditions and the correct best-before date in your description.</span></div>
+    <button class="btn btn-dark btn-wide">Publish food listing <span>↗</span></button>
+  </form>
+</section>
+{% endblock %}

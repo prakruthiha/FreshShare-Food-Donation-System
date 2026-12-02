@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My dashboard — FreshShare{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-heading"><div><span class="eyebrow">YOUR FRESHSHARE SPACE</span><h1>Hello, {{ current_user }} <em>✳</em></h1><p>Here's what's happening with your community food sharing.</p></div><a class="btn btn-dark" href="{{ url_for('donate') }}">＋ Add a donation</a></div>
+  <div class="dashboard-stats"><div><span>YOUR LISTINGS</span><strong>{{ donations|length }}</strong></div><div><span>INCOMING REQUESTS</span><strong>{{ incoming|length }}</strong></div><div><span>YOUR FOOD REQUESTS</span><strong>{{ my_requests|length }}</strong></div></div>
+  {% if current_role == 'donor' %}
+  <div class="dash-section"><div class="dash-title"><h2>Your food listings</h2><a href="{{ url_for('donate') }}">Add new +</a></div>
+    {% if donations %}<div class="table-wrap"><table><thead><tr><th>Food</th><th>Quantity</th><th>Best before</th><th>Status</th></tr></thead><tbody>{% for d in donations %}<tr><td><strong>{{ d.title }}</strong><small>{{ d.category }}</small></td><td>{{ d.quantity }}</td><td>{{ d.expiry }}</td><td><span class="status">{{ d.status }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">You haven't shared any food yet. Your first listing can make someone's day.</p>{% endif %}
+  </div>
+  <div class="dash-section"><div class="dash-title"><h2>Requests from the community</h2></div>
+    {% if incoming %}<div class="request-list">{% for r in incoming %}<div class="request-row"><div><strong>{{ r.title }}</strong><p>{{ r.requester_name }} · {{ r.location }}</p><small>{{ r.message or 'No message added' }}</small></div><div class="request-actions"><span class="status">{{ r.status }}</span>{% if r.status == 'Pending' %}<form method="post" action="{{ url_for('update_request', request_id=r.id) }}"><input type="hidden" name="status" value="Approved"><button class="btn btn-dark btn-small">Approve</button></form><form method="post" action="{{ url_for('update_request', request_id=r.id) }}"><input type="hidden" name="status" value="Declined"><button class="btn btn-outline btn-small">Decline</button></form>{% elif r.status == 'Approved' %}<form method="post" action="{{ url_for('update_request', request_id=r.id) }}"><input type="hidden" name="status" value="Collected"><button class="btn btn-dark btn-small">Mark collected</button></form>{% endif %}</div></div>{% endfor %}</div>{% else %}<p class="muted">No requests yet. Your listings will appear in Explore food.</p>{% endif %}
+  </div>
+  {% else %}
+  <div class="dash-section"><div class="dash-title"><h2>Your food requests</h2><a href="{{ url_for('index') }}">Explore food ↗</a></div>
+    {% if my_requests %}<div class="request-list">{% for r in my_requests %}<div class="request-row"><div><strong>{{ r.title }}</strong><p>{{ r.location }}</p></div><span class="status">{{ r.status }}</span></div>{% endfor %}</div>{% else %}<p class="muted">You haven't requested any donations yet. Explore the community pantry to find food.</p><a class="btn btn-dark" href="{{ url_for('index') }}">Explore available food</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

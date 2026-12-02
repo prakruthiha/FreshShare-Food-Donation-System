@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Join FreshShare' if mode == 'register' else 'Sign in' }} — FreshShare{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-art"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1100&q=85" alt="Fresh food on a table"><div class="auth-art-copy"><span class="eyebrow">SHARE THE GOODNESS</span><h2>Every meal<br>can make <em>a difference.</em></h2></div></div>
+  <div class="auth-panel"><span class="eyebrow">{{ 'YOUR COMMUNITY STARTS HERE' if mode == 'register' else 'WELCOME BACK' }}</span>
+    <h1>{{ 'Create your account' if mode == 'register' else 'Good to see you.' }}</h1><p>{{ 'Join a community making food sharing simple.' if mode == 'register' else 'Sign in to continue sharing good food.' }}</p>
+    <form method="post" class="form-stack">
+      {% if mode == 'register' %}<label>Full name<input name="name" placeholder="Your name" required></label>{% endif %}
+      <label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+      <label>Password<input type="password" name="password" placeholder="At least 6 characters" minlength="6" required></label>
+      {% if mode == 'register' %}<label>I want to join as<select name="role"><option value="donor">Food donor</option><option value="receiver">NGO / Food receiver</option></select></label>{% endif %}
+      <button class="btn btn-dark btn-wide">{{ 'Create account' if mode == 'register' else 'Sign in' }} <span>→</span></button>
+    </form>
+    <div class="auth-switch">{% if mode == 'register' %}Already have an account? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New to FreshShare? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</div>
+  </div>
+</section>
+{% endblock %}

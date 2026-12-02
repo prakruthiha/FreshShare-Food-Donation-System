@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FreshShare — Good food, shared well{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">f</span><span>fresh<span class="brand-light">share</span></span></a>
+  <nav class="main-nav">
+    <a href="{{ url_for('index') }}">Explore food</a>
+    <a href="{{ url_for('about') }}">Our mission</a>
+    {% if current_user %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% endif %}
+  </nav>
+  <div class="header-actions">
+    {% if current_user %}
+      <span class="welcome">Hi, {{ current_user.split(' ')[0] }}</span>
+      <a class="btn btn-dark btn-small" href="{{ url_for('donate') }}">＋ Share food</a>
+      <a class="text-link" href="{{ url_for('logout') }}">Sign out</a>
+    {% else %}
+      <a class="text-link" href="{{ url_for('login') }}">Sign in</a>
+      <a class="btn btn-dark btn-small" href="{{ url_for('register') }}">Join FreshShare</a>
+    {% endif %}
+  </div>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer">
+  <a class="brand footer-brand" href="{{ url_for('index') }}"><span class="brand-mark">f</span><span>fresh<span class="brand-light">share</span></span></a>
+  <p>Good food deserves a second table. <span>© 2026 FreshShare</span></p>
+  <a href="{{ url_for('about') }}">How it works</a>
+</footer>
+</body>
+</html>
